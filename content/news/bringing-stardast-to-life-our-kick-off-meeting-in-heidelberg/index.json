@@ -311,15 +311,24 @@
 					},
 					{
 						"type": "text",
-						"text": "!"
+						"text": "! "
+					},
+					{
+						"type": "hardBreak"
+					},
+					{
+						"type": "hardBreak"
+					},
+					{
+						"type": "text",
+						"text": "Photo credits: EMBL PhotoLab - Massimo Del Prete",
+						"marks": [
+							{
+								"type": "italic"
+							}
+						]
 					}
 				]
-			},
-			{
-				"type": "paragraph"
-			},
-			{
-				"type": "paragraph"
 			}
 		]
 	}
