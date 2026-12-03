@@ -99,7 +99,7 @@ export function define<
 				}
 
 				if (mode === "none") {
-					// oxlint-disable-next-line typescript/no-explicit-any, typescript/no-unsafe-return
+					// oxlint-disable-next-line typescript/no-explicit-any
 					return Object.freeze(environment as any);
 				}
 

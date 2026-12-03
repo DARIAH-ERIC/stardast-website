@@ -87,7 +87,6 @@ export interface RichTextField<TBlocks extends Blocks = Blocks> extends Field<
 }
 
 /** Defaults to no blocks, rather than any block - so that the renderer's block components can be checked. */
-// oxlint-disable-next-line typescript/no-generated-empty-object-type
 export function richText<const TBlocks extends Blocks = Record<never, Block>>(params: {
 	label: string;
 	description?: string;

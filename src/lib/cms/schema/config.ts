@@ -140,7 +140,6 @@ const pathPattern = /^content(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)+$/;
 export function defineConfig<
 	const TCollections extends Readonly<Record<string, AnyCollection>>,
 	/** No singletons, rather than any singleton - so that `reader.singleton()` only accepts configured names. */
-	// oxlint-disable-next-line typescript/no-generated-empty-object-type
 	const TSingletons extends Readonly<Record<string, AnySingleton>> = Record<never, AnySingleton>,
 >(config: {
 	collections: TCollections;

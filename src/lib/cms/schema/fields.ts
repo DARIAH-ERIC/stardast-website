@@ -49,7 +49,7 @@ export function refine<TValue>(
 		return schema as v.GenericSchema<TValue>;
 	}
 
-	// oxlint-disable-next-line typescript/no-explicit-any, typescript/no-unsafe-argument
+	// oxlint-disable-next-line typescript/no-explicit-any
 	return v.pipe(schema, ...(validation as Array<any>)) as v.GenericSchema<TValue>;
 }
 
