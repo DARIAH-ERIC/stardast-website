@@ -7,7 +7,6 @@
 !bun.lock
 !configs/
 !package.json
-!patches/
 !public/
 !src/
 !tsconfig.json

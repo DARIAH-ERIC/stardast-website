@@ -18,7 +18,6 @@ WORKDIR /app
 
 FROM base AS install
 COPY package.json bun.lock ./
-COPY patches/ ./patches/
 RUN bun install --frozen-lockfile
 
 # `sharp` has native binaries, which cannot be bundled, see the `bundle-server-dependencies` plugin in `astro.config.ts`.
