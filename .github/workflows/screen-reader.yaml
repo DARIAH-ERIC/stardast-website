@@ -33,7 +33,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # `setup-bun` only reads `packageManager` and `engines.bun` from `package.json`, not `engines.runtime`.
       - name: Read bun version
@@ -49,7 +49,7 @@ jobs:
           bun-version: "${{ steps.bun.outputs.version }}"
 
       - name: Use node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version-file: "package.json"
 
