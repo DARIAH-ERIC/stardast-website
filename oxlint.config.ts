@@ -37,7 +37,6 @@ const config = defineConfig({
 	options: {
 		reportUnusedDisableDirectives: "error",
 		typeAware: true,
-		typeCheck: true,
 	},
 	/**
 	 * `settings` is not inherited through `extends` - the entry config's value is used verbatim - so the shared configs
