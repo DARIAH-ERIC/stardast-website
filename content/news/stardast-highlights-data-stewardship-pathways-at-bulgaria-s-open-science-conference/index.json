@@ -132,6 +132,15 @@
 						]
 					}
 				]
+			},
+			{
+				"type": "figure",
+				"attrs": {
+					"image": "pxl-20261201-133513172-twysag"
+				}
+			},
+			{
+				"type": "paragraph"
 			}
 		]
 	}
