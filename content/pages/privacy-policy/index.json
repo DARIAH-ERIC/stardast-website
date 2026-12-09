@@ -326,7 +326,7 @@
 							"content": [
 								{
 									"type": "text",
-									"text": "IP addresses are anonymised before they are stored. Data about individual visits is deleted after five years. After that, only aggregated statistics are kept, which cannot be related to individual visitors."
+									"text": "IP addresses are anonymised before they are stored. Data about individual visits is deleted after two years. After that, only aggregated statistics are kept, which cannot be related to individual visitors."
 								}
 							]
 						},
