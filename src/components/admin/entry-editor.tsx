@@ -1,5 +1,5 @@
 import { ChevronLeft, EllipsisVertical, ExternalLink, Eye, Trash2, Undo2 } from "lucide-react";
-import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { Form } from "react-aria-components/Form";
 import { I18nProvider } from "react-aria-components/I18nProvider";
 
@@ -88,6 +88,26 @@ export function EntryEditor(props: EntryEditorProps): ReactNode {
 	const isNew = target.kind === "collection" && target.id == null;
 
 	const [data, setData] = useState(props.initialData);
+
+	/**
+	 * The sticky entry header wraps on narrow viewports, so its height is measured, and exposed as a css variable, to let
+	 * sticky rich text toolbars sit below it.
+	 */
+	const headerRef = useRef<HTMLDivElement>(null);
+	const [headerBlockSize, setHeaderBlockSize] = useState(0);
+	useEffect(() => {
+		const header = headerRef.current;
+		if (header == null) {
+			return;
+		}
+		const observer = new ResizeObserver(() => {
+			setHeaderBlockSize(header.offsetHeight);
+		});
+		observer.observe(header);
+		return () => {
+			observer.disconnect();
+		};
+	}, []);
 	const [revision, setRevision] = useState(props.revision);
 	const [hasDraft, setHasDraft] = useState(props.hasDraft);
 	const [isPublished, setIsPublished] = useState(props.isPublished);
@@ -290,13 +310,17 @@ export function EntryEditor(props: EntryEditorProps): ReactNode {
 			<FormContext value={{ issues, showIssues, referenceOptions }}>
 				<Form
 					className="flex flex-col gap-6"
+					style={{ "--entry-header-block-size": `${String(headerBlockSize)}px` } as CSSProperties}
 					validationBehavior="aria"
 					onSubmit={(event) => {
 						event.preventDefault();
 						void run("save");
 					}}
 				>
-					<div className="sticky inset-bs-14 z-20 -mx-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-be border-border bg-bg/95 p-4 backdrop-blur-md sm:-mx-6 sm:px-6 md:inset-bs-0 lg:-mx-10 lg:px-10">
+					<div
+						ref={headerRef}
+						className="sticky inset-bs-14 z-20 -mx-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-be border-border bg-bg/95 p-4 backdrop-blur-md sm:-mx-6 sm:px-6 md:inset-bs-0 lg:-mx-10 lg:px-10"
+					>
 						<div className="flex flex-col gap-1 min-inline-0">
 							<Link
 								href={listUrl}
