@@ -231,7 +231,7 @@ function EditorToolbar(props: { editor: Editor; field: RichTextField; label: str
 	return (
 		<Toolbar
 			aria-label={`${label} formatting`}
-			className="flex flex-wrap gap-1 rounded-none border-be border-border bg-muted/50 p-1 inset-ring-0 inline-full"
+			className="sticky inset-bs-[calc(--spacing(14)+var(--entry-header-block-size,0px))] z-10 flex flex-wrap gap-1 rounded-none border-be border-border bg-bg bg-linear-to-b from-muted/50 to-muted/50 p-1 inset-ring-0 inline-full md:inset-bs-(--entry-header-block-size,0px)"
 		>
 			{nodes.has("heading") && (
 				<Select
@@ -466,7 +466,7 @@ export function RichTextEditor(props: {
 				elementType="span"
 			/>
 			<div
-				className={`mbs-1 overflow-hidden rounded-lg border transition has-[.ProseMirror-focused]:border-ring/70 has-[.ProseMirror-focused]:ring-3 has-[.ProseMirror-focused]:ring-ring/20 ${errors.length > 0 ? "border-danger-subtle-fg/70" : "border-input"}`}
+				className={`mbs-1 overflow-clip rounded-lg border transition has-[.ProseMirror-focused]:border-ring/70 has-[.ProseMirror-focused]:ring-3 has-[.ProseMirror-focused]:ring-ring/20 ${errors.length > 0 ? "border-danger-subtle-fg/70" : "border-input"}`}
 			>
 				<EditorToolbar editor={editor} field={field} label={field.label} />
 				<EditorContent editor={editor} />
