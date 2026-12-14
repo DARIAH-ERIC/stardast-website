@@ -224,7 +224,39 @@
 							"content": [
 								{
 									"type": "text",
-									"text": "To understand how the website is used, we use Matomo, an open-source analytics service, run by ACDH on its own servers at matomo.acdh.oeaw.ac.at. Your data is not shared with third parties."
+									"text": "To understand how the website is used, we use Matomo, an open-source analytics service, run by "
+								},
+								{
+									"type": "text",
+									"text": "ACDH",
+									"marks": [
+										{
+											"type": "link",
+											"attrs": {
+												"href": "https://www.oeaw.ac.at/acdh/"
+											}
+										}
+									]
+								},
+								{
+									"type": "text",
+									"text": " on its own servers at "
+								},
+								{
+									"type": "text",
+									"text": "matomo.acdh.oeaw.ac.at",
+									"marks": [
+										{
+											"type": "link",
+											"attrs": {
+												"href": "https://matomo.acdh.oeaw.ac.at"
+											}
+										}
+									]
+								},
+								{
+									"type": "text",
+									"text": ". Your data is not shared with third parties."
 								}
 							]
 						},
