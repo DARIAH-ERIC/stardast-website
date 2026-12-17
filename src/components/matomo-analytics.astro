@@ -31,22 +31,24 @@ const commands =
 		: [];
 ---
 
-{isEnabled && <script is:inline define:vars={{ commands, src: `${baseUrl}matomo.js` }}>
-	function track() {
-		const queue = (window._paq = window._paq || []);
-		for (const command of commands) {
-			queue.push(command);
+{isEnabled && (
+	<script is:inline define:vars={{ commands, src: `${baseUrl}matomo.js` }}>
+		function track() {
+			const queue = (window._paq = window._paq || []);
+			for (const command of commands) {
+				queue.push(command);
+			}
+
+			const script = document.createElement("script");
+			script.async = true;
+			script.src = src;
+			document.head.append(script);
 		}
 
-		const script = document.createElement("script");
-		script.async = true;
-		script.src = src;
-		document.head.append(script);
-	}
-
-	if (document.prerendering) {
-		document.addEventListener("prerenderingchange", track, { once: true });
-	} else {
-		track();
-	}
-</script>}
+		if (document.prerendering) {
+			document.addEventListener("prerenderingchange", track, { once: true });
+		} else {
+			track();
+		}
+	</script>
+)}
