@@ -25,11 +25,10 @@
 		"types:check": "bun run --bun tsc --noEmit --runExternalCode"
 	},
 	"dependencies": {
-		"@acdh-oeaw/cms": "^0.1.0",
+		"@acdh-oeaw/cms": "^0.2.0",
 		"@acdh-oeaw/lib": "^1.0.7",
 		"@astrojs/node": "^11.2.1",
 		"@astrojs/react": "^7.1.10",
-		"@fontsource-variable/roboto": "^5.3.1",
 		"astro": "^7.5.2",
 		"better-result": "^3.0.1",
 		"invokers-polyfill": "^1.0.5",

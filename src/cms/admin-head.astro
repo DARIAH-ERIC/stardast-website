@@ -1,0 +1,7 @@
+---
+import { Font } from "astro:assets";
+
+/** Rendered in the `<head>` of all admin pages, see the `head` option of the cms integration. */
+---
+
+<Font cssVariable="--font-roboto" preload={[{ subset: "latin", style: "normal" }]} />

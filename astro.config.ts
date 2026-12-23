@@ -39,6 +39,7 @@ export default defineConfig({
 			brand: { name: "STARDAST CMS", logo: "/assets/images/sparkle-stardast-blue.svg", icon: "/icon.svg" },
 			navigation:
 				env.PUBLIC_APP_MATOMO_ID != null ? [{ href: "/admin/analytics", label: "Analytics", icon: "analytics" }] : [],
+			head: "./src/cms/admin-head.astro",
 			styles: ["./src/styles/admin.css"],
 			/** Called by `src/middleware.ts`. */
 			middleware: false,

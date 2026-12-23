@@ -1,4 +1,5 @@
 import { createReader, publishedRef } from "@acdh-oeaw/cms";
+import type { Fields } from "@acdh-oeaw/cms/schema";
 import { type SearchBackend, type SearchDocument, createSearchIndex, extractText } from "@acdh-oeaw/cms/search";
 import { createMemorySearchBackend } from "@acdh-oeaw/cms/search/memory";
 import { createTypesenseSearchBackend } from "@acdh-oeaw/cms/search/typesense";
@@ -7,9 +8,6 @@ import { env } from "#/configs/env.config.ts";
 import { config } from "#/src/cms/config.ts";
 import { storage } from "#/src/cms/storage.ts";
 import { fillPartnerCount } from "#/src/lib/partner-count.ts";
-
-/** As accepted by `extractText()`. */
-type Fields = Parameters<typeof extractText>[0];
 
 /** Result types, in the order of the search page's filters. */
 export const searchTypes = [

@@ -1,8 +1,5 @@
-/** Astro's font api needs its `Font` component, which the layout of the admin ui does not have. */
-@import "@fontsource-variable/roboto/wght.css";
-@import "@fontsource-variable/roboto/wght-italic.css";
-
 /** Overrides tokens of the admin ui, see the `styles` option of the cms integration. */
 :root {
-	--cms-font-sans: "Roboto Variable", system-ui, sans-serif;
+	/** Loaded by `src/cms/admin-head.astro`. */
+	--cms-font-sans: var(--font-roboto);
 }
