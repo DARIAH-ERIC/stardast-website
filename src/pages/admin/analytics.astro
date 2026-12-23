@@ -1,12 +1,10 @@
 ---
+import { PageHeader } from "@acdh-oeaw/cms/admin/components/page-header";
+import { StatsTable } from "@acdh-oeaw/cms/admin/components/stats-table";
+import AdminLayout from "@acdh-oeaw/cms/astro/components/admin-layout.astro";
 import type { Result } from "better-result";
 
 import { env } from "#/configs/env.config.ts";
-import PageHeader from "#/src/components/admin/page-header.astro";
-import StatsTable from "#/src/components/admin/stats-table.astro";
-import { Heading } from "#/src/components/admin/ui/heading.tsx";
-import { Note } from "#/src/components/admin/ui/note.tsx";
-import AdminLayout from "#/src/layouts/admin-layout.astro";
 import { type MatomoError, createMatomoClient } from "#/src/lib/analytics/matomo.ts";
 
 const months = 12;
@@ -86,6 +84,10 @@ const searchReports = [
 ];
 
 const unavailable = "Currently unavailable. Please try again later.";
+
+/** The cms comes with a compiled stylesheet, so only classes which its own components use are available here. */
+const headingClass = "font-display text-lg/6 font-semibold tracking-tight text-fg sm:text-xl/8";
+const noteClass = "rounded-lg border border-current/15 bg-warning-subtle p-4 text-sm/6 text-warning-subtle-fg";
 ---
 
 <AdminLayout title="Analytics">
@@ -95,9 +97,9 @@ const unavailable = "Currently unavailable. Please try again later.";
 	/>
 
 	<section aria-labelledby="visits-heading">
-		<Heading level={2} id="visits-heading" className="mb-4">
+		<h2 id="visits-heading" class:list={[headingClass, "mb-4"]}>
 			Visitor numbers
-		</Heading>
+		</h2>
 		{visits != null ? (
 			<StatsTable
 				labelledBy="visits-heading"
@@ -112,7 +114,7 @@ const unavailable = "Currently unavailable. Please try again later.";
 				footer={["Total", numberFormatter.format(total.visits), numberFormatter.format(total.pageViews)]}
 			/>
 		) : (
-			<Note intent="warning">{unavailable}</Note>
+			<p class={noteClass}>{unavailable}</p>
 		)}
 	</section>
 
@@ -122,13 +124,13 @@ const unavailable = "Currently unavailable. Please try again later.";
 		return (
 			<section aria-labelledby={headingId} class="mt-12">
 				<div class="mb-4 flex flex-col gap-1">
-					<Heading level={2} id={headingId}>
+					<h2 id={headingId} class={headingClass}>
 						{report.title}
-					</Heading>
+					</h2>
 					<p class="text-sm/6 text-muted-fg">{report.description}</p>
 				</div>
 				{report.keywords == null ? (
-					<Note intent="warning">{unavailable}</Note>
+					<p class={noteClass}>{unavailable}</p>
 				) : report.keywords.length === 0 ? (
 					<div class="rounded-lg border border-dashed border-input p-8 text-center text-sm text-muted-fg">
 						{report.empty}

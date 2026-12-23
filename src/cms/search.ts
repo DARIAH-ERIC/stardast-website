@@ -1,15 +1,15 @@
+import { createReader, publishedRef } from "@acdh-oeaw/cms";
+import { type SearchBackend, type SearchDocument, createSearchIndex, extractText } from "@acdh-oeaw/cms/search";
+import { createMemorySearchBackend } from "@acdh-oeaw/cms/search/memory";
+import { createTypesenseSearchBackend } from "@acdh-oeaw/cms/search/typesense";
+
 import { env } from "#/configs/env.config.ts";
 import { config } from "#/src/cms/config.ts";
-import { storage } from "#/src/cms/server.ts";
-import { createReader } from "#/src/lib/cms/reader.ts";
-import type { Fields } from "#/src/lib/cms/schema/fields.ts";
-import { createSearchIndex } from "#/src/lib/cms/search/index.ts";
-import { createMemorySearchBackend } from "#/src/lib/cms/search/memory.ts";
-import { extractText } from "#/src/lib/cms/search/text.ts";
-import type { SearchBackend, SearchDocument } from "#/src/lib/cms/search/types.ts";
-import { createTypesenseSearchBackend } from "#/src/lib/cms/search/typesense.ts";
-import { publishedRef } from "#/src/lib/cms/storage/types.ts";
+import { storage } from "#/src/cms/storage.ts";
 import { fillPartnerCount } from "#/src/lib/partner-count.ts";
+
+/** As accepted by `extractText()`. */
+type Fields = Parameters<typeof extractText>[0];
 
 /** Result types, in the order of the search page's filters. */
 export const searchTypes = [
@@ -214,13 +214,3 @@ export const searchIndex = createSearchIndex({
 		console.error("Rebuilding the search index failed, searching the previous one:", error);
 	},
 });
-
-/** After content changes: rebuilds in the background, so that the next search does not wait for it. */
-export function refreshSearchIndex(): void {
-	searchIndex.markStale();
-
-	searchIndex.sync().catch((error: unknown) => {
-		// oxlint-disable-next-line no-console
-		console.error("Rebuilding the search index failed:", error);
-	});
-}

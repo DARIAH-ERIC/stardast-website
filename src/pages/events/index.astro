@@ -1,11 +1,12 @@
 ---
+import { limitMaxAge } from "@acdh-oeaw/cms/astro/cache";
+
 import { eventInvolvements } from "#/src/cms/config.ts";
 import EventCard from "#/src/components/event-card.astro";
 import PageHeader from "#/src/components/page-header.astro";
 import Pagination from "#/src/components/pagination.astro";
 import Sections from "#/src/components/sections/sections.astro";
 import PageLayout from "#/src/layouts/page-layout.astro";
-import { limitMaxAge } from "#/src/lib/cms/astro.ts";
 import { getSecondsUntilTomorrow, getToday, isUpcoming } from "#/src/lib/events.ts";
 import { paginate, parsePageParam } from "#/src/lib/pagination.ts";
 

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { getSafeReturnTo } from "#/src/lib/cms/auth/return-to.ts";
+import { getSafeReturnTo } from "#/src/lib/return-to.ts";
 
 test("allows local paths", () => {
 	expect(getSafeReturnTo("/admin/collections/news?x=1#y")).toBe("/admin/collections/news?x=1#y");

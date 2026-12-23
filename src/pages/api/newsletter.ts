@@ -2,10 +2,10 @@ import type { APIRoute } from "astro";
 import * as v from "valibot";
 
 import { env } from "#/configs/env.config.ts";
-import { getSafeReturnTo } from "#/src/lib/cms/auth/return-to.ts";
 import { createBaserowClient } from "#/src/lib/newsletter/baserow.ts";
 import { type NewsletterStatus, newsletterFormId, newsletterStatusParam } from "#/src/lib/newsletter/status.ts";
 import { createRateLimit } from "#/src/lib/rate-limit.ts";
+import { getSafeReturnTo } from "#/src/lib/return-to.ts";
 
 /** The form's fields are at most about 1kb, see `FormSchema`, plus the page's path in `returnTo`. */
 const maxBodySize = 16 * 1024;

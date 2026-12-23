@@ -1,5 +1,6 @@
-import { getImageUrl } from "#/src/cms/media.ts";
-import { isRasterImage } from "#/src/lib/cms/media/collection.ts";
+import { isRasterImage } from "@acdh-oeaw/cms";
+
+import { cms } from "#/src/cms/server.ts";
 
 /** The size recommended by e.g. linkedin and facebook. */
 export const sharingImageSize = { width: 1200, height: 630 };
@@ -30,7 +31,7 @@ export async function getSharingImage(
 	const { data } = entry;
 
 	return {
-		url: new URL(getImageUrl(entry.id, data, { ...sharingImageSize, resize: "fill", format: "jpg" }), site).href,
+		url: new URL(cms.getImageUrl(entry.id, data, { ...sharingImageSize, resize: "fill", format: "jpg" }), site).href,
 		alt: data.alt,
 		/** Imgproxy does not enlarge images, so a smaller original stays smaller than the requested size. */
 		hasSize:

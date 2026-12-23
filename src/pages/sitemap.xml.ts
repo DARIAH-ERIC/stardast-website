@@ -1,8 +1,8 @@
+import { getContentPaths } from "@acdh-oeaw/cms";
 import type { APIRoute } from "astro";
 import { toXml } from "xast-util-to-xml";
 
 import { config } from "#/src/cms/config.ts";
-import { getContentPaths } from "#/src/lib/cms/paths.ts";
 
 /**
  * All pages with content, i.e. not e.g. `/search`. Without `lastmod`: entries have no modification date, and search

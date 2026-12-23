@@ -1,9 +1,10 @@
 ---
+import { limitMaxAge } from "@acdh-oeaw/cms/astro/cache";
+
 import type { SectionData } from "#/src/cms/config.ts";
 import EventTeaser from "#/src/components/event-teaser.astro";
 import NewsTeaser from "#/src/components/news-teaser.astro";
 import SectionHeader from "#/src/components/sections/section-header.astro";
-import { limitMaxAge } from "#/src/lib/cms/astro.ts";
 import { getSecondsUntilTomorrow, getToday, isUpcoming } from "#/src/lib/events.ts";
 
 export type Props = SectionData<"newsAndEvents">;

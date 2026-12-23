@@ -73,18 +73,4 @@ const config = defineConfig({
 	},
 });
 
-/**
- * The rules of this config, with their design system read from `entryPoint` instead of the shared `settings` - for
- * files styled by another stylesheet, e.g. the admin ui. Settings cannot be overridden per file, but rule options can.
- */
-export function withEntryPoint(entryPoint: string): NonNullable<typeof config.rules> {
-	return Object.fromEntries(
-		Object.entries(config.rules).map(([name, value]) => {
-			const [severity, options = {}] = Array.isArray(value) ? value : [value];
-
-			return [name, severity === "off" ? value : [severity, { ...options, entryPoint }]];
-		}),
-	) as NonNullable<typeof config.rules>;
-}
-
 export default config;

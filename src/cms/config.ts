@@ -1,18 +1,17 @@
-import * as v from "valibot";
-
-import { siteName } from "#/src/config/project.ts";
-import { createMediaCollection } from "#/src/lib/cms/media/collection.ts";
 import {
 	type InferEntry,
 	block,
 	collection,
+	createMediaCollection,
 	defineConfig,
 	fields,
+	isSafeHref,
 	optional,
 	singleton,
-} from "#/src/lib/cms/schema/index.ts";
-import { isSafeHref } from "#/src/lib/cms/schema/rich-text.ts";
+} from "@acdh-oeaw/cms/schema";
+import * as v from "valibot";
 
+import { siteName } from "#/src/config/project.ts";
 /** Imported by both the server and the admin ui, so this module must not import server-only code. */
 
 const callout = block({
@@ -713,11 +712,6 @@ export const config = defineConfig({
 	singletons: { eventsPage, home, navigation, newsPage, newsletter, site },
 });
 
-/** The collection name of the media library, see `createMediaCollection()`. */
-export const mediaCollectionName = "media";
-
-export type CmsConfig = typeof config;
-
 export type NewsEntryData = InferEntry<typeof news>;
 
 export type EventEntryData = InferEntry<typeof events>;
@@ -725,8 +719,6 @@ export type EventEntryData = InferEntry<typeof events>;
 export type PersonEntryData = InferEntry<typeof people>;
 
 export type PartnerEntryData = InferEntry<typeof partners>;
-
-export type MediaEntryData = InferEntry<typeof media>;
 
 export type HomeData = InferEntry<typeof home>;
 

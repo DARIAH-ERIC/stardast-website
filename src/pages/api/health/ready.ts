@@ -16,7 +16,6 @@ export const GET: APIRoute = async (context) => {
 
 	try {
 		await import("#/src/cms/server.ts");
-		await import("#/src/cms/media.ts");
 
 		return Response.json({ status: "ready" }, { headers });
 	} catch (error) {

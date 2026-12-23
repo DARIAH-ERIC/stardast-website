@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 
-import { block, fields, optional } from "#/src/lib/cms/schema/index.ts";
-import { collectReferences } from "#/src/lib/cms/schema/references.ts";
+import { block, fields, optional } from "@acdh-oeaw/cms/schema";
+
+import { collectReferences } from "#/tests/cms/collect-references.ts";
 
 const person = block({
 	label: "Person",

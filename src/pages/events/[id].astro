@@ -1,9 +1,10 @@
 ---
+import CmsImage from "@acdh-oeaw/cms/astro/components/cms-image.astro";
+import RichText from "@acdh-oeaw/cms/astro/components/rich-text.astro";
+
 import { getSharingImage } from "#/src/cms/sharing-image.ts";
-import CmsImage from "#/src/components/cms-image.astro";
 import Callout from "#/src/components/rich-text/callout.astro";
 import Figure from "#/src/components/rich-text/figure.astro";
-import RichText from "#/src/components/rich-text/rich-text.astro";
 import ContentPageLayout from "#/src/layouts/content-page-layout.astro";
 import { formatEventLocation } from "#/src/lib/events.ts";
 import { formatDateRange } from "#/src/lib/format-date.ts";

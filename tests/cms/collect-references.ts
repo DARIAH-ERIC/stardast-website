@@ -1,13 +1,10 @@
-import type {
-	ArrayField,
-	BlocksField,
-	Field,
-	Fields,
-	ImageField,
-	ObjectField,
-	ReferenceField,
-} from "#/src/lib/cms/schema/fields.ts";
-import { type RichTextField, type RichTextNode, isTextNode } from "#/src/lib/cms/schema/rich-text.ts";
+import { type Config, type RichTextNode, type block, isTextNode } from "@acdh-oeaw/cms/schema";
+
+type Fields = Config["collections"][string]["fields"];
+
+type Field = Fields[string];
+
+type Blocks = Readonly<Record<string, ReturnType<typeof block> | undefined>>;
 
 export interface EntryReference {
 	collection: string;
@@ -47,20 +44,20 @@ function visitValue(field: Field, value: unknown, path: string, references: Arra
 		case "image":
 		case "reference": {
 			if (typeof value === "string" && value !== "") {
-				references.push({ collection: (field as ImageField | ReferenceField).collection, id: value, path });
+				references.push({ collection: (field as Field & { collection: string }).collection, id: value, path });
 			}
 			break;
 		}
 
 		case "object": {
-			visitFields((field as ObjectField).fields, value, path, references);
+			visitFields((field as Field & { fields: Fields }).fields, value, path, references);
 			break;
 		}
 
 		case "array": {
 			if (Array.isArray(value)) {
 				value.forEach((item, index) => {
-					visitValue((field as ArrayField).item, item, `${path}[${String(index)}]`, references);
+					visitValue((field as Field & { item: Field }).item, item, `${path}[${String(index)}]`, references);
 				});
 			}
 			break;
@@ -68,7 +65,7 @@ function visitValue(field: Field, value: unknown, path: string, references: Arra
 
 		case "blocks": {
 			if (Array.isArray(value)) {
-				const { blocks } = field as BlocksField;
+				const { blocks } = field as Field & { blocks: Blocks };
 
 				value.forEach((item: { type: string; data: unknown }, index) => {
 					const block = blocks[item.type];
@@ -82,7 +79,7 @@ function visitValue(field: Field, value: unknown, path: string, references: Arra
 		}
 
 		case "richText": {
-			const { blocks } = field as RichTextField;
+			const { blocks } = field as Field & { blocks: Blocks };
 			let index = 0;
 
 			/** Indices count block nodes in document order, which is stable enough to point an editor at a problem. */
