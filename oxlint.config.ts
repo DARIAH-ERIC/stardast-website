@@ -5,7 +5,7 @@ import { defineConfig } from "oxlint";
 import base from "#/configs/oxlint/base.ts";
 import playwright from "#/configs/oxlint/playwright.ts";
 import regexp from "#/configs/oxlint/regexp.ts";
-import tailwindcss, { settings as betterTailwindcssSettings, withEntryPoint } from "#/configs/oxlint/tailwindcss.ts";
+import tailwindcss, { settings as betterTailwindcssSettings } from "#/configs/oxlint/tailwindcss.ts";
 
 const config = defineConfig({
 	/**
@@ -59,11 +59,6 @@ const config = defineConfig({
 			rules: {
 				"import/no-default-export": "off",
 			},
-		},
-		{
-			/** The admin ui has its own stylesheet, with intent ui's colour tokens. */
-			files: ["src/components/admin/**"],
-			rules: withEntryPoint(path.join(import.meta.dirname, "./src/styles/admin.css")),
 		},
 	],
 });

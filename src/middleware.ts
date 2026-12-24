@@ -1,3 +1,4 @@
+import { onRequest as handleCmsRequest } from "@acdh-oeaw/cms/astro/middleware";
 import { defineMiddleware } from "astro:middleware";
 
 function isPathWithin(pathname: string, prefix: string): boolean {
@@ -19,18 +20,19 @@ const securityHeaders = {
 };
 
 /**
- * The cms is loaded on demand, rather than imported: importing it validates its configuration, which would make every
- * route fail when the configuration is broken - including the liveness check, which must only reflect whether the
- * process can respond. Health checks therefore skip the cms entirely, see `/api/health/`.
+ * Calls the middleware of the cms, rather than letting its integration add it, so that health checks can skip it: it
+ * loads the cms, on demand, which validates its configuration - and the liveness check must only reflect whether the
+ * process can respond, see `/api/health/`.
  */
 export const onRequest = defineMiddleware(async (context, next) => {
 	if (isPathWithin(context.url.pathname, "/api/health")) {
+		/** Overrides `routeRules`, see `astro.config.ts`. */
+		context.cache.set(false);
+
 		return next();
 	}
 
-	const { handleRequest } = await import("#/src/cms/middleware.ts");
-
-	const response = await handleRequest(context, next);
+	const response = (await handleCmsRequest(context, next)) as Response;
 
 	/**
 	 * Until the site is public, see `robots.txt`. Read directly rather than via `configs/env.config.ts`, which validates

@@ -1,105 +1,149 @@
-import type { APIContext } from "astro";
+import { type AssetStorage, type ContentWebhook, type ImageService, createCms } from "@acdh-oeaw/cms";
+import { createRepositoryAssetStorage } from "@acdh-oeaw/cms/assets/repository";
+import { createS3AssetStorage } from "@acdh-oeaw/cms/assets/s3";
+import {
+	type AuthOptions,
+	type Authorizer,
+	createAllowAllAuthorizer,
+	createAllowlistAuthorizer,
+	createCachedAuthorizer,
+	createGitHubRepositoryAuthorizer,
+	createRandomToken,
+} from "@acdh-oeaw/cms/auth";
+import { createDevelopmentAuthProvider } from "@acdh-oeaw/cms/auth/development";
+import { createGitHubAuthProvider } from "@acdh-oeaw/cms/auth/github";
+import { createImgproxyImageService } from "@acdh-oeaw/cms/images/imgproxy";
+import { createSharpImageService } from "@acdh-oeaw/cms/images/sharp";
+import { createGitHubWebhook } from "@acdh-oeaw/cms/webhooks/github";
 
 import { env } from "#/configs/env.config.ts";
-import { type CmsConfig, config } from "#/src/cms/config.ts";
-import { createCachedReader } from "#/src/lib/cms/astro.ts";
-import type { Draft } from "#/src/lib/cms/drafts.ts";
-import { type Reader, createReader } from "#/src/lib/cms/reader.ts";
-import { createFilesystemStorage } from "#/src/lib/cms/storage/filesystem.ts";
-import {
-	type GitHubClient,
-	type TokenProvider,
-	createAppTokenProvider,
-	createGitHubClient,
-	createStaticTokenProvider,
-} from "#/src/lib/cms/storage/github/client.ts";
-import { type GitHubStorage, createGitHubStorage } from "#/src/lib/cms/storage/github/storage.ts";
-import type { ContentStorage } from "#/src/lib/cms/storage/types.ts";
+import { config } from "#/src/cms/config.ts";
+import { searchIndex } from "#/src/cms/search.ts";
+import { githubClient, githubStorage, storage } from "#/src/cms/storage.ts";
 
-function createGitHubTokenProvider(): TokenProvider {
-	const { CMS_GITHUB_APP_ID, CMS_GITHUB_APP_INSTALLATION_ID, CMS_GITHUB_APP_PRIVATE_KEY, CMS_GITHUB_TOKEN } = env;
+function createS3AssetStorageFromEnv(): AssetStorage | undefined {
+	const { CMS_S3_ENDPOINT, CMS_S3_BUCKET, CMS_S3_ACCESS_KEY_ID, CMS_S3_SECRET_ACCESS_KEY } = env;
 
-	if (CMS_GITHUB_APP_ID != null && CMS_GITHUB_APP_INSTALLATION_ID != null && CMS_GITHUB_APP_PRIVATE_KEY != null) {
-		return createAppTokenProvider({
-			baseUrl: env.CMS_GITHUB_API_URL,
-			appId: CMS_GITHUB_APP_ID,
-			installationId: CMS_GITHUB_APP_INSTALLATION_ID,
-			privateKey: CMS_GITHUB_APP_PRIVATE_KEY,
+	if (
+		CMS_S3_ENDPOINT == null ||
+		CMS_S3_BUCKET == null ||
+		CMS_S3_ACCESS_KEY_ID == null ||
+		CMS_S3_SECRET_ACCESS_KEY == null
+	) {
+		if (env.CMS_ASSETS === "s3") {
+			throw new Error(
+				"S3 assets require CMS_S3_ENDPOINT, CMS_S3_BUCKET, CMS_S3_ACCESS_KEY_ID, and CMS_S3_SECRET_ACCESS_KEY.",
+			);
+		}
+
+		return undefined;
+	}
+
+	const client = new Bun.S3Client({
+		endpoint: CMS_S3_ENDPOINT,
+		region: env.CMS_S3_REGION,
+		bucket: CMS_S3_BUCKET,
+		accessKeyId: CMS_S3_ACCESS_KEY_ID,
+		secretAccessKey: CMS_S3_SECRET_ACCESS_KEY,
+	});
+
+	return createS3AssetStorage({ client, bucket: CMS_S3_BUCKET, prefix: env.CMS_S3_PREFIX });
+}
+
+/** Files uploaded to the repository stay readable after switching to s3, and vice versa when configured. */
+const assetStorages = [
+	createRepositoryAssetStorage({
+		storage,
+		path: config.collections.media.path,
+		commitMessage: config.commitMessage,
+	}),
+	createS3AssetStorageFromEnv(),
+].filter((assetStorage) => assetStorage != null);
+
+/** Imgproxy when configured, and otherwise the site itself, with sharp - so images are always resized and converted. */
+function createImageService(): ImageService {
+	const { IMGPROXY_BASE_URL, IMGPROXY_KEY, IMGPROXY_SALT } = env;
+
+	if (IMGPROXY_BASE_URL != null) {
+		return createImgproxyImageService({
+			baseUrl: IMGPROXY_BASE_URL,
+			key: IMGPROXY_KEY,
+			salt: IMGPROXY_SALT,
+			allowUnsigned: import.meta.env.DEV,
 		});
 	}
 
-	if (CMS_GITHUB_TOKEN != null) {
-		return createStaticTokenProvider(CMS_GITHUB_TOKEN);
-	}
-
-	throw new Error(
-		"GitHub storage requires either CMS_GITHUB_APP_ID, CMS_GITHUB_APP_INSTALLATION_ID, and CMS_GITHUB_APP_PRIVATE_KEY, or CMS_GITHUB_TOKEN.",
-	);
-}
-
-function createGitHubClientFromEnv(): GitHubClient {
-	if (env.CMS_GITHUB_REPOSITORY == null) {
-		throw new Error("GitHub storage requires CMS_GITHUB_REPOSITORY.");
-	}
-
-	return createGitHubClient({
-		baseUrl: env.CMS_GITHUB_API_URL,
-		repository: env.CMS_GITHUB_REPOSITORY,
-		auth: createGitHubTokenProvider(),
-		onRateLimitWarning(status) {
-			// oxlint-disable-next-line no-console
-			console.warn(
-				`GitHub rate limit is running low: ${String(status.remaining)} of ${String(status.limit)} requests left until ${status.resetAt.toISOString()}.`,
-			);
-		},
+	return createSharpImageService({
+		/**
+		 * Besides the package's own sizes, every size in the `widths` of a `CmsImage` must be listed, e.g. 192 and 384 for
+		 * a 12rem logo at 1x and 2x - and 1200 × 630 for sharing images, see `sharing-image.ts`. Others throw.
+		 */
+		sizes: [160, 192, 384, 630, 1200, 2560],
 	});
 }
 
-function getStorageMode(): "filesystem" | "github" {
-	const mode = env.CMS_STORAGE ?? (import.meta.env.DEV ? "filesystem" : undefined);
-
-	if (mode == null) {
-		throw new Error(
-			'CMS_STORAGE must be set for a production server: "github" for the content repository, or "filesystem" to deliberately use the content/ directory of the server\'s working tree, e.g. for tests.',
-		);
+function createAuthorizer(): Authorizer {
+	if (env.CMS_ADMIN_USERS != null) {
+		return createAllowlistAuthorizer({ editors: env.CMS_ADMIN_USERS });
 	}
 
-	return mode;
+	if (githubClient != null) {
+		/** Roles are checked on every request, so github's answer is reused for a few minutes. */
+		return createCachedAuthorizer(createGitHubRepositoryAuthorizer(githubClient), { ttl: 5 * 60 * 1000 });
+	}
+
+	throw new Error("Signing in with GitHub requires either CMS_ADMIN_USERS, or `github` storage.");
 }
 
-const storageMode = getStorageMode();
+function createAuth(): AuthOptions {
+	const mode = env.CMS_AUTH ?? (import.meta.env.DEV ? "development" : "github");
 
-/** Authenticated as the server, with access to the content repository - only for `github` storage. */
-export const githubClient: GitHubClient | undefined =
-	storageMode === "github" ? createGitHubClientFromEnv() : undefined;
+	/** Signs in anyone, so the cms refuses it outside of `astro dev`. */
+	if (mode === "development") {
+		return {
+			provider: createDevelopmentAuthProvider(),
+			authorizer: createAllowAllAuthorizer(),
+			/** A fixed secret costs nothing here, and keeps sessions across dev server restarts. */
+			secret: env.CMS_SESSION_SECRET ?? "development-only-session-secret-not-for-production",
+		};
+	}
 
-/** Set for `github` storage only, which can determine what changed between revisions, e.g. for the push webhook. */
-export const githubStorage: GitHubStorage | undefined =
-	githubClient != null ? createGitHubStorage({ client: githubClient }) : undefined;
+	/** In development, a random secret only means signing in again after a restart. */
+	const secret = env.CMS_SESSION_SECRET ?? (import.meta.env.DEV ? createRandomToken() : undefined);
 
-/** Filesystem storage reads the `content/` directory of the checkout the server is started from. */
-export const storage: ContentStorage = githubStorage ?? createFilesystemStorage({ root: process.cwd() });
+	if (secret == null) {
+		throw new Error("The admin ui requires CMS_SESSION_SECRET.");
+	}
 
-/**
- * Called once per request by the middleware, which exposes the reader as `Astro.locals.content`: the reader pins the
- * content revision, and tags the response with everything it reads.
- */
-export function createContentReader(context: Pick<APIContext, "cache">): Reader<CmsConfig> {
-	return createCachedReader({ config, storage, context });
-}
+	if (env.CMS_GITHUB_OAUTH_CLIENT_ID == null || env.CMS_GITHUB_OAUTH_CLIENT_SECRET == null) {
+		throw new Error("Signing in with GitHub requires CMS_GITHUB_OAUTH_CLIENT_ID and CMS_GITHUB_OAUTH_CLIENT_SECRET.");
+	}
 
-/** For the admin ui, whose responses are never cached. */
-export function createUncachedContentReader(): Reader<CmsConfig> {
-	return createReader({ config, storage });
-}
-
-/** Reads drafts instead of the published versions of their entries. Never cached. */
-export function createPreviewContentReader(drafts: ReadonlyArray<Draft>): Reader<CmsConfig> {
-	return createReader({
-		config,
-		storage,
-		overlays: drafts.map((draft) => {
-			return { path: draft.path, revision: draft.revision };
+	return {
+		provider: createGitHubAuthProvider({
+			clientId: env.CMS_GITHUB_OAUTH_CLIENT_ID,
+			clientSecret: env.CMS_GITHUB_OAUTH_CLIENT_SECRET,
 		}),
-	});
+		authorizer: createAuthorizer(),
+		secret,
+	};
 }
+
+/** Announces pushes to the content repository, at `/api/webhooks/github`. */
+const webhooks: Record<string, ContentWebhook> =
+	githubStorage != null && env.REVALIDATION_WEBHOOK_SECRET != null
+		? { github: createGitHubWebhook({ storage: githubStorage, secret: env.REVALIDATION_WEBHOOK_SECRET }) }
+		: {};
+
+export const cms = createCms({
+	config,
+	baseUrl: env.PUBLIC_APP_BASE_URL,
+	storage,
+	assets: { storages: assetStorages, uploadTo: env.CMS_ASSETS },
+	/** A function, so that a misconfigured admin ui does not take down the public site. */
+	auth: createAuth,
+	images: createImageService(),
+	search: searchIndex,
+	webhooks,
+	maxUploadSize: env.CMS_MAX_UPLOAD_SIZE * 1024 * 1024,
+});

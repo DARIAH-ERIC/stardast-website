@@ -2,13 +2,12 @@ import { expect, test } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 
+import { type Reader, createReader, getContentPaths } from "@acdh-oeaw/cms";
+import { collectReferences } from "@acdh-oeaw/cms/schema";
+import { createFilesystemStorage } from "@acdh-oeaw/cms/storage/filesystem";
 import * as v from "valibot";
 
 import { config } from "#/src/cms/config.ts";
-import { getContentPaths } from "#/src/lib/cms/paths.ts";
-import { type Reader, createReader } from "#/src/lib/cms/reader.ts";
-import { collectReferences } from "#/src/lib/cms/schema/references.ts";
-import { createFilesystemStorage } from "#/src/lib/cms/storage/filesystem.ts";
 
 /** Guards the content in the repository against invalid manual edits, and against schema changes without migration. */
 
@@ -78,6 +77,9 @@ test("pages cannot have the id of a top-level route or public directory, which w
 
 	const names = [
 		...routes.map((route) => (route.isDirectory() ? route.name : route.name.replace(/\.[^.]+$/, ""))),
+		/** Routes of the cms, which its integration adds. */
+		"admin",
+		"media",
 		...publicFiles.filter((file) => file.isDirectory()).map((file) => file.name),
 	].filter((name) => !name.startsWith("[") && name !== "index");
 

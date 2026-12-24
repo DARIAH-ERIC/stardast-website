@@ -1,4 +1,5 @@
-import { variantParams } from "#/src/lib/cms/media/transform.ts";
+import { cacheKeyQueryParams as cmsCacheKeyQueryParams } from "@acdh-oeaw/cms/astro";
+
 import { newsletterStatusParam } from "#/src/lib/newsletter/status.ts";
 
 /**
@@ -7,7 +8,7 @@ import { newsletterStatusParam } from "#/src/lib/newsletter/status.ts";
  * would be served from the cache as if it were not set. `tests/cache.test.ts` checks this.
  *
  * Responses which are never cached count too, since the cache is looked up before they are rendered: e.g. `?preview`
- * must not be served the cached public page, see `src/cms/middleware.ts`.
+ * must not be served the cached public page.
  */
 export const cacheKeyQueryParams = [
 	/** Public pages. */
@@ -15,15 +16,9 @@ export const cacheKeyQueryParams = [
 	"involvement",
 	newsletterStatusParam,
 	"page",
-	/** Never cached. */
-	"preview",
+	/** Search, which is never cached. */
 	"q",
 	"type",
-	/** Image variants, see `parseImageRequest()`. */
-	...variantParams,
-	/** Admin and api routes, which are never cached. */
-	"code",
-	"error",
-	"returnTo",
-	"state",
+	/** The cms: previews, the admin ui, its api, and image variants. */
+	...cmsCacheKeyQueryParams,
 ] as const;

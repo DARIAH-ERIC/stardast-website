@@ -4,10 +4,8 @@
 /** In the theme layer, next to tailwind's own theme variables. */
 @import "./palette.css" layer(theme);
 
-/** The admin ui has its own styles, see `admin.css`. */
-@source not "../components/admin";
+/** The admin ui is styled by the cms. */
 @source not "../pages/admin";
-@source not "../layouts/admin-layout.astro";
 
 @plugin "@tailwindcss/typography";
 
@@ -16,8 +14,8 @@
 	--color-*: initial;
 
 	/**
-	 * Semantic tokens: the only colours components should use. They map onto the value tokens in `palette.css`. The
-	 * admin ui has its own tokens, see `admin.css`. Brand-coloured bands redefine them, see `scheme-brand`.
+	 * Semantic tokens: the only colours components should use. They map onto the value tokens in `palette.css`.
+	 * Brand-coloured bands redefine them, see `scheme-brand`.
 	 */
 	--color-background: var(--palette-white);
 	--color-background-muted: var(--palette-neutral-100);

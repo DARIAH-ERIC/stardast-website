@@ -37,10 +37,6 @@
 	/** For error messages - not a brand colour. 6.5:1 contrast on white. */
 	--palette-red: #b91c1c;
 
-	/** Status colours of the admin ui, e.g. "published" - not brand colours. 5:1 contrast on white. */
-	--palette-green: #15803d;
-	--palette-amber: #b45309;
-
 	/**
 	 * Neutral greys, slightly tinted towards the primary hue (~253.5 in oklch). Lightness steps follow tailwind's
 	 * default `neutral` scale; chroma is kept low (about half of tailwind's `slate`) so the tint stays subtle.

@@ -1,4 +1,6 @@
 ---
+import type { SearchResults } from "@acdh-oeaw/cms/search";
+
 import { type SearchType, searchIndex, searchTypes } from "#/src/cms/search.ts";
 import { buttonStyles } from "#/src/components/button-styles.ts";
 import { inputStyles } from "#/src/components/input-styles.ts";
@@ -6,13 +8,18 @@ import PageHeader from "#/src/components/page-header.astro";
 import Pagination from "#/src/components/pagination.astro";
 import PageLayout from "#/src/layouts/page-layout.astro";
 import type { PageTracking } from "#/src/lib/analytics/matomo-tracking.ts";
-import type { SearchResults } from "#/src/lib/cms/search/types.ts";
 import { parsePageParam } from "#/src/lib/pagination.ts";
 
 const perPage = 10;
 const maxQueryLength = 200;
 
-/** Search result pages are not indexed by search engines - see also the middleware, which disables caching. */
+/**
+ * Search results are not cached: they change with any content, rather than with what the page reads, and every query
+ * would be cached separately.
+ */
+Astro.cache.set(false);
+
+/** Search result pages are not indexed by search engines. */
 Astro.response.headers.set("x-robots-tag", "noindex");
 
 const query = (Astro.url.searchParams.get("q") ?? "").trim().slice(0, maxQueryLength);

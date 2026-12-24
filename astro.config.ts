@@ -1,3 +1,4 @@
+import { cms } from "@acdh-oeaw/cms/astro";
 import node from "@astrojs/node";
 import react from "@astrojs/react";
 import optimizeLocales from "@react-aria/optimize-locales-plugin";
@@ -21,16 +22,32 @@ const env = v.parse(client, Object.fromEntries(Object.entries(process.env).filte
 
 const site = new URL(env.PUBLIC_APP_BASE_URL);
 
+const day = 24 * 60 * 60;
+const week = 7 * day;
+
 export default defineConfig({
 	/** Request bodies are at most an upload, see `/api/cms/media/uploads/` - the adapter's default would be 1gb. */
 	adapter: node({ mode: "standalone", bodySizeLimit: maxUploadSizeLimit * 1024 * 1024 }),
 	cache: {
 		provider: memoryCache({ query: { include: [...cacheKeyQueryParams] } }),
 	},
-	integrations: [react()],
+	integrations: [
+		react(),
+		cms({
+			config: "./src/cms/config.ts",
+			server: "./src/cms/server.ts",
+			brand: { name: "STARDAST CMS", logo: "/assets/images/sparkle-stardast-blue.svg", icon: "/icon.svg" },
+			navigation:
+				env.PUBLIC_APP_MATOMO_ID != null ? [{ href: "/admin/analytics", label: "Analytics", icon: "analytics" }] : [],
+			head: "./src/cms/admin-head.astro",
+			styles: ["./src/styles/admin.css"],
+			/** Called by `src/middleware.ts`. */
+			middleware: false,
+		}),
+	],
 	image: {
 		/**
-		 * Media are resized by imgproxy or the `/media/` route, see `src/cms/media.ts`, not by astro's `/_image` endpoint,
+		 * Media are resized by imgproxy or the `/media/` route, see `src/cms/server.ts`, not by astro's `/_image` endpoint,
 		 * which is not used.
 		 */
 		service: passthroughImageService(),
@@ -56,6 +73,15 @@ export default defineConfig({
 		},
 	],
 	output: "server",
+	/**
+	 * Pages are tagged with the content they read, and removed from the cache when it changes, so `maxAge` is only a
+	 * safety net, e.g. for a missed webhook. After that, a page is served stale while it re-renders in the background -
+	 * and stays cached if that fails, e.g. because github is down or rate limiting. Pages can deviate from this, see
+	 * `limitMaxAge()`, and `src/pages/search.astro`.
+	 */
+	routeRules: {
+		"/[...path]": { maxAge: day, swr: week },
+	},
 	server: {
 		port: 3000,
 	},
@@ -72,8 +98,8 @@ export default defineConfig({
 		plugins: [
 			tailwindcss(),
 			/**
-			 * The admin ui is english-only, see the `I18nProvider` in `entry-editor.tsx`. React aria's english strings are
-			 * `en-US`, which a region-less locale matches.
+			 * The admin ui is english-only, and sets its locale itself. React aria's english strings are `en-US`, which a
+			 * region-less locale matches.
 			 */
 			optimizeLocales.vite({ locales: ["en"] }),
 			/**
@@ -90,14 +116,5 @@ export default defineConfig({
 				},
 			},
 		],
-		server: {
-			watch: {
-				/**
-				 * Content is read from disk on every request, not imported, so changes need no reload - and saving in the admin
-				 * ui would otherwise reload the editor with every save.
-				 */
-				ignored: ["**/content/**", "**/.cms/**"],
-			},
-		},
 	},
 });

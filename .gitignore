@@ -35,7 +35,7 @@ node_modules/
 # astro
 .astro/
 
-# cms drafts of the filesystem storage, see `src/lib/cms/storage/filesystem.ts`
+# cms drafts of the filesystem storage, see `src/cms/storage.ts`
 .cms/
 
 # package build artefacts

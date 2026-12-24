@@ -69,8 +69,8 @@ export const serverRuntime = v.object({
 	/** Encrypts the session cookie. Changing it signs everyone out. */
 	CMS_SESSION_SECRET: v.optional(v.pipe(v.string(), v.minLength(32))),
 	/**
-	 * Comma-separated github logins which may edit content. When not set, everyone with write access to
-	 * `CMS_GITHUB_REPOSITORY` may.
+	 * Comma-separated github logins which may edit and publish content. When not set, roles in `CMS_GITHUB_REPOSITORY`
+	 * decide: `admin` and `maintain` may publish, `write` may only save drafts and request reviews.
 	 */
 	CMS_ADMIN_USERS: v.optional(
 		v.pipe(
@@ -98,7 +98,7 @@ export const serverRuntime = v.object({
 	CMS_S3_SECRET_ACCESS_KEY: v.optional(v.string()),
 	/** Prepended to all object keys, e.g. `stardast/`, to share a bucket. */
 	CMS_S3_PREFIX: v.optional(v.string()),
-	/** Resizes and converts images. Without it, the site does so itself, see `createTransformLoader()`. */
+	/** Resizes and converts images. Without it, the site does so itself, see `createSharpImageService()`. */
 	IMGPROXY_BASE_URL: v.optional(v.pipe(v.string(), v.url())),
 	/** Hex-encoded. Required in production - unsigned imgproxy urls are only allowed in `astro dev`. */
 	IMGPROXY_KEY: v.optional(v.pipe(v.string(), v.hexadecimal())),
