@@ -1,6 +1,6 @@
-import { createReader, publishedRef } from "@acdh-oeaw/cms";
+import type { Reader } from "@acdh-oeaw/cms";
 import type { Fields } from "@acdh-oeaw/cms/schema";
-import { type SearchBackend, type SearchDocument, createSearchIndex, extractText } from "@acdh-oeaw/cms/search";
+import { type SearchBackend, type SearchDocument, type SearchOptions, extractText } from "@acdh-oeaw/cms/search";
 import { createMemorySearchBackend } from "@acdh-oeaw/cms/search/memory";
 import { createTypesenseSearchBackend } from "@acdh-oeaw/cms/search/typesense";
 
@@ -93,9 +93,7 @@ function getPageDocuments(params: {
 	return [{ id: `pages:${id}`, type: "pages", title, text: texts.join("\n"), url }, ...documents];
 }
 
-async function loadDocuments(): Promise<Array<SearchDocument>> {
-	const reader = createReader({ config, storage });
-
+async function loadDocuments(reader: Reader<typeof config>): Promise<Array<SearchDocument>> {
 	const [home, pages, news, events, partners] = await Promise.all([
 		reader.singleton("home"),
 		reader.list("pages"),
@@ -190,25 +188,13 @@ function createBackend(): SearchBackend {
 
 const backend = createBackend();
 
-export const searchIndex = createSearchIndex({
+/** The index itself is built by the cms, see `cms.search()`. */
+export const search: SearchOptions<typeof config> = {
 	backend,
-	async getRevision() {
-		const revision = await storage.resolve(publishedRef);
-
-		if (revision == null) {
-			throw new Error(`Ref "${publishedRef}" does not exist.`);
-		}
-
-		return revision;
-	},
 	loadDocuments,
 	/**
 	 * With filesystem storage, the published revision never changes, and content files may be edited by hand, which does
 	 * not mark the index stale - so the small in-memory index is simply rebuilt for every search in development.
 	 */
 	alwaysStale: import.meta.env.DEV && storage.name === "filesystem" && backend.name === "memory",
-	onError(error) {
-		// oxlint-disable-next-line no-console
-		console.error("Rebuilding the search index failed, searching the previous one:", error);
-	},
-});
+};

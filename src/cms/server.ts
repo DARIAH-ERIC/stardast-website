@@ -18,7 +18,7 @@ import { createGitHubWebhook } from "@acdh-oeaw/cms/webhooks/github";
 
 import { env } from "#/configs/env.config.ts";
 import { config } from "#/src/cms/config.ts";
-import { searchIndex } from "#/src/cms/search.ts";
+import { search } from "#/src/cms/search.ts";
 import { githubClient, githubStorage, storage } from "#/src/cms/storage.ts";
 
 function createS3AssetStorageFromEnv(): AssetStorage | undefined {
@@ -143,7 +143,7 @@ export const cms = createCms({
 	/** A function, so that a misconfigured admin ui does not take down the public site. */
 	auth: createAuth,
 	images: createImageService(),
-	search: searchIndex,
+	search,
 	webhooks,
 	maxUploadSize: env.CMS_MAX_UPLOAD_SIZE * 1024 * 1024,
 });
