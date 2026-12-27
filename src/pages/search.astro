@@ -1,7 +1,8 @@
 ---
 import type { SearchResults } from "@acdh-oeaw/cms/search";
 
-import { type SearchType, searchIndex, searchTypes } from "#/src/cms/search.ts";
+import { type SearchType, searchTypes } from "#/src/cms/search.ts";
+import { cms } from "#/src/cms/server.ts";
 import { buttonStyles } from "#/src/components/button-styles.ts";
 import { inputStyles } from "#/src/components/input-styles.ts";
 import PageHeader from "#/src/components/page-header.astro";
@@ -36,7 +37,7 @@ let hasFailed = false;
 
 if (query !== "") {
 	try {
-		results = await searchIndex.search({
+		results = await cms.search({
 			query,
 			types: type != null ? [type.value] : undefined,
 			page,
